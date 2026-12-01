@@ -1,0 +1,13 @@
+# .github/metadata.yaml
+description: "Swift implementation of Unicode MessageFormat 2.0: syntax, data model, pattern selection with CLDR plural rules, and the :string, :number, :integer and :offset functions."
+topics:
+  - standards
+  - unicode
+  - messageformat
+  - mf2
+  - i18n
+  - cldr
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: standards
