@@ -17,7 +17,7 @@ extension Conformance {
         ("functions/offset", Conformance.offset),
     ]
 
-    static func type(of error: Message.Error) -> String {
+    static func type(of error: Unicode.MessageFormat.Error) -> String {
         switch error {
         case .syntax: "syntax-error"
         case .variantKeyMismatch: "variant-key-mismatch"
@@ -37,7 +37,7 @@ extension Conformance {
         }
     }
 
-    static func fields(of part: Message.Part) -> [String: String] {
+    static func fields(of part: Unicode.MessageFormat.Part) -> [String: String] {
         switch part {
         case .text(let text):
             return ["type": "text", "value": text]
@@ -110,7 +110,7 @@ extension Conformance {
         return fields
     }
 
-    static func value(_ json: IETF.RFC.`8259`.Value) throws(CLDR.Number.Decimal.Error) -> Message.Value? {
+    static func value(_ json: IETF.RFC.`8259`.Value) throws(CLDR.Number.Decimal.Error) -> Unicode.MessageFormat.Value? {
         if let text = json.string {
             return .string(text)
         }

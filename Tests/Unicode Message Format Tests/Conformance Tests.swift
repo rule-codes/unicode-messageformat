@@ -27,14 +27,14 @@ extension `Conformance Tests`.Test.Unit {
             let comment = Comment(rawValue: name + ": " + source)
             let expectedErrors = (property("expErrors")?.array.map { Array($0) } ?? []).compactMap { $0["type"]?.string }.sorted()
             count += 1
-            let message: Message
-            do throws(Message.Error) {
-                message = try Message(parsing: source)
+            let message: Unicode.MessageFormat
+            do throws(Unicode.MessageFormat.Error) {
+                message = try Unicode.MessageFormat(parsing: source)
             } catch {
                 #expect([Conformance.type(of: error)] == expectedErrors, comment)
                 continue
             }
-            var arguments: [String: Message.Value] = [:]
+            var arguments: [String: Unicode.MessageFormat.Value] = [:]
             for parameter in property("params")?.array.map({ Array($0) }) ?? [] {
                 guard let parameterName = parameter["name"]?.string, let raw = parameter["value"],
                     let value = try Conformance.value(raw)
@@ -44,7 +44,7 @@ extension `Conformance Tests`.Test.Unit {
                 arguments[parameterName] = value
             }
             let locale = try BCP47.Tag(property("locale")?.string ?? "en-US")
-            let isolation: Message.Isolation = property("bidiIsolation")?.string == "default" ? .default : .disabled
+            let isolation: Unicode.MessageFormat.Isolation = property("bidiIsolation")?.string == "default" ? .default : .disabled
             let output = message.format(arguments, in: locale, functions: Conformance.functions, isolation: isolation)
             if let expected = property("exp")?.string {
                 #expect(output.text == expected, comment)

@@ -2,18 +2,18 @@ import Unicode_Message_Format
 
 extension Conformance {
 
-    static func test(formats: Bool, selects: Bool) -> Message.Handler {
-        Message.Handler { input, errors in
+    static func test(formats: Bool, selects: Bool) -> Unicode.MessageFormat.Handler {
+        Unicode.MessageFormat.Handler { input, errors in
             resolve(input, &errors, formats: formats, selects: selects)
         }
     }
 
     static func resolve(
-        _ input: Message.Handler.Input,
-        _ errors: inout [Message.Error],
+        _ input: Unicode.MessageFormat.Handler.Input,
+        _ errors: inout [Unicode.MessageFormat.Error],
         formats: Bool,
         selects: Bool
-    ) -> Message.Resolved? {
+    ) -> Unicode.MessageFormat.Resolved? {
         let tests: Set<String> = ["test:function", "test:select", "test:format"]
         var value: CLDR.Number.Decimal
         var places = 0
@@ -73,7 +73,7 @@ extension Conformance {
                 errors.append(.badOption("fails"))
             }
         }
-        var options: [String: Message.Resolved.Option] = ["decimalPlaces": .init(.string(String(places)), isLiteral: false)]
+        var options: [String: Unicode.MessageFormat.Resolved.Option] = ["decimalPlaces": .init(.string(String(places)), isLiteral: false)]
         if failsFormat {
             options["failsFormat"] = .init(.string("true"), isLiteral: false)
         }
@@ -85,14 +85,14 @@ extension Conformance {
         let failing = failsFormat
         let refusing = failsSelect
         let number = value
-        let format: @Sendable (inout [Message.Error]) -> Message.Formatted? = { errors in
+        let format: @Sendable (inout [Unicode.MessageFormat.Error]) -> Unicode.MessageFormat.Formatted? = { errors in
             guard !failing else {
                 errors.append(.badOption("fails"))
                 return nil
             }
             return .string(text(number, places: decimalPlaces))
         }
-        let select: @Sendable ([String], inout [Message.Error]) -> [String]? = { keys, _ in
+        let select: @Sendable ([String], inout [Unicode.MessageFormat.Error]) -> [String]? = { keys, _ in
             guard !refusing else {
                 return nil
             }
@@ -102,7 +102,7 @@ extension Conformance {
             let preferred = decimalPlaces == 1 ? ["1.0", "1"] : ["1"]
             return preferred.filter { keys.contains($0) }
         }
-        return Message.Resolved(
+        return Unicode.MessageFormat.Resolved(
             value: .number(value),
             function: input.name,
             options: options,
@@ -120,7 +120,7 @@ extension Conformance {
         return text
     }
 
-    static let functions = Message.Functions.default
+    static let functions = Unicode.MessageFormat.Functions.default
         .adding("test:function", test(formats: true, selects: true))
         .adding("test:select", test(formats: false, selects: true))
         .adding("test:format", test(formats: true, selects: false))
