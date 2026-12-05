@@ -39,7 +39,7 @@ extension Unicode.MessageFormat.Evaluation {
             return .value(
                 Unicode.MessageFormat.Resolved(
                     value: value,
-                    direction: CLDR.direction(in: locale),
+                    direction: Unicode.CLDR.direction(in: locale),
                     format: { _ in .number(decimal.formattedParts(format, in: locale)) }
                 )
             )
@@ -102,7 +102,7 @@ extension Unicode.MessageFormat.Evaluation {
             resolvedOperand = nil
         }
         var options = self.options(function.options, input: input)
-        var direction: CLDR.Direction?? = .none
+        var direction: Unicode.CLDR.Direction?? = .none
         var isolated = false
         if let option = options.removeValue(forKey: "u:dir") {
             switch option.value {

@@ -10,7 +10,7 @@ extension Unicode.MessageFormat {
 
         public var options: [String: Option]
 
-        public var direction: CLDR.Direction?
+        public var direction: Unicode.CLDR.Direction?
 
         public var isolated: Bool
 
@@ -24,7 +24,7 @@ extension Unicode.MessageFormat {
             value: Value?,
             function: String? = nil,
             options: [String: Option] = [:],
-            direction: CLDR.Direction? = nil,
+            direction: Unicode.CLDR.Direction? = nil,
             isolated: Bool = false,
             id: String? = nil,
             format: (@Sendable (inout [Unicode.MessageFormat.Error]) -> Formatted?)?,

@@ -16,7 +16,7 @@ extension Unicode.MessageFormat.Handler {
         let shifted = value.adding(subtract != nil ? -step : step)
         let options = inherited(input)
         var format = defaultFormat
-        var kind: CLDR.Plural.Kind? = .cardinal
+        var kind: Unicode.CLDR.Plural.Kind? = .cardinal
         for (name, option) in options {
             _ = apply(name, option.value.text, to: &format, kind: &kind)
         }

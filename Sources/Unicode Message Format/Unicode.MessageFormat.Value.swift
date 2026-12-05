@@ -4,18 +4,18 @@ extension Unicode.MessageFormat {
 
     public enum Value: Sendable, Hashable {
         case string(String)
-        case number(CLDR.Number.Decimal)
+        case number(Unicode.CLDR.Number.Decimal)
     }
 }
 
 extension Unicode.MessageFormat.Value {
 
     public init(_ value: some BinaryInteger) {
-        self = .number(CLDR.Number.Decimal(value))
+        self = .number(Unicode.CLDR.Number.Decimal(value))
     }
 
     public init?(_ value: Double) {
-        guard let decimal = CLDR.Number.Decimal(value) else {
+        guard let decimal = Unicode.CLDR.Number.Decimal(value) else {
             return nil
         }
         self = .number(decimal)
@@ -39,6 +39,6 @@ extension Unicode.MessageFormat.Value: ExpressibleByStringLiteral {
 extension Unicode.MessageFormat.Value: ExpressibleByIntegerLiteral {
 
     public init(integerLiteral value: Int) {
-        self = .number(CLDR.Number.Decimal(value))
+        self = .number(Unicode.CLDR.Number.Decimal(value))
     }
 }

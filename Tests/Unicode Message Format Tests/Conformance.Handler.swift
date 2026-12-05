@@ -15,7 +15,7 @@ extension Conformance {
         selects: Bool
     ) -> Unicode.MessageFormat.Resolved? {
         let tests: Set<String> = ["test:function", "test:select", "test:format"]
-        var value: CLDR.Number.Decimal
+        var value: Unicode.CLDR.Number.Decimal
         var places = 0
         var failsFormat = false
         var failsSelect = false
@@ -33,7 +33,7 @@ extension Conformance {
 
             case .string(let text):
                 do throws(CLDR.Number.Decimal.Error) {
-                    value = try CLDR.Number.Decimal(text)
+                    value = try Unicode.CLDR.Number.Decimal(text)
                 } catch {
                     errors.append(.badOperand(input.name))
                     return nil
@@ -111,7 +111,7 @@ extension Conformance {
         )
     }
 
-    static func text(_ number: CLDR.Number.Decimal, places: Int) -> String {
+    static func text(_ number: Unicode.CLDR.Number.Decimal, places: Int) -> String {
         var text = number.isNegative ? "-" : ""
         text += number.integerDigits.isEmpty ? "0" : number.integerDigits.map(String.init).joined()
         if places == 1 {

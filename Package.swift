@@ -24,7 +24,7 @@ let package = Package(
         .target(
             name: "Unicode Message Format",
             dependencies: [
-                .product(name: "BCP 47", package: "ietf-bcp-47"),
+                .product(name: "IETF BCP 47", package: "ietf-bcp-47"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Unicode CLDR", package: "unicode-cldr"),
             ]
@@ -33,7 +33,7 @@ let package = Package(
             name: "Unicode Message Format Tests",
             dependencies: [
                 .target(name: "Unicode Message Format"),
-                .product(name: "RFC 8259", package: "ietf-rfc-8259"),
+                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
             ]
         ),
     ],

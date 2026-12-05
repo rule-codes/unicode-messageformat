@@ -3,7 +3,7 @@ import Unicode_CLDR
 extension Unicode.MessageFormat.Evaluation {
 
     mutating func format(_ pattern: Unicode.MessageFormat.Pattern, _ isolation: Unicode.MessageFormat.Isolation) -> [Unicode.MessageFormat.Part] {
-        let direction = CLDR.direction(in: locale)
+        let direction = Unicode.CLDR.direction(in: locale)
         var parts: [Unicode.MessageFormat.Part] = []
         for element in pattern.elements {
             switch element {
@@ -16,7 +16,7 @@ extension Unicode.MessageFormat.Evaluation {
             case .expression(let expression):
                 let source = Self.source(of: expression)
                 let part: Unicode.MessageFormat.Part
-                var placeholderDirection: CLDR.Direction?
+                var placeholderDirection: Unicode.CLDR.Direction?
                 var isolated = false
                 switch self.expression(expression, input: nil) {
                 case .fallback(let fallback):

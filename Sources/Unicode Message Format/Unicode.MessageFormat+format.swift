@@ -1,10 +1,10 @@
-public import BCP_47
+public import IETF_BCP_47
 
 extension Unicode.MessageFormat {
 
     public func format(
         _ arguments: [String: Unicode.MessageFormat.Value] = [:],
-        in locale: BCP47.Tag,
+        in locale: IETF.BCP.`47`.Tag,
         functions: Unicode.MessageFormat.Functions = .default,
         isolation: Unicode.MessageFormat.Isolation = .default
     ) -> Unicode.MessageFormat.Output {
@@ -18,7 +18,7 @@ extension Unicode.MessageFormat {
         return Unicode.MessageFormat.Output(parts: parts, errors: evaluation.errors)
     }
 
-    public func callAsFunction(_ arguments: [String: Unicode.MessageFormat.Value] = [:], in locale: BCP47.Tag) -> String {
+    public func callAsFunction(_ arguments: [String: Unicode.MessageFormat.Value] = [:], in locale: IETF.BCP.`47`.Tag) -> String {
         format(arguments, in: locale).text
     }
 }

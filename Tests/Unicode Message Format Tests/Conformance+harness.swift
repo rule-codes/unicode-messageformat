@@ -1,4 +1,4 @@
-import RFC_8259
+import IETF_RFC_8259
 import Unicode_Message_Format
 
 extension Conformance {
@@ -77,7 +77,7 @@ extension Conformance {
         }
     }
 
-    static func numberField(_ part: CLDR.Number.Part) -> String {
+    static func numberField(_ part: Unicode.CLDR.Number.Part) -> String {
         switch part {
         case .integer(let text): "integer:" + text
         case .group(let text): "group:" + text
@@ -110,12 +110,12 @@ extension Conformance {
         return fields
     }
 
-    static func value(_ json: IETF.RFC.`8259`.Value) throws(CLDR.Number.Decimal.Error) -> Unicode.MessageFormat.Value? {
+    static func value(_ json: IETF.RFC.`8259`.Value) throws(Unicode.CLDR.Number.Decimal.Error) -> Unicode.MessageFormat.Value? {
         if let text = json.string {
             return .string(text)
         }
         if let number = json.number {
-            return .number(try CLDR.Number.Decimal(number.description))
+            return .number(try Unicode.CLDR.Number.Decimal(number.description))
         }
         return nil
     }

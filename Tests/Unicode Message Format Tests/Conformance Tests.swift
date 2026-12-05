@@ -1,4 +1,4 @@
-import RFC_8259
+import IETF_RFC_8259
 import Testing
 import Unicode_Message_Format
 
@@ -43,7 +43,7 @@ extension `Conformance Tests`.Test.Unit {
                 }
                 arguments[parameterName] = value
             }
-            let locale = try BCP47.Tag(property("locale")?.string ?? "en-US")
+            let locale = try IETF.BCP.`47`.Tag(property("locale")?.string ?? "en-US")
             let isolation: Unicode.MessageFormat.Isolation = property("bidiIsolation")?.string == "default" ? .default : .disabled
             let output = message.format(arguments, in: locale, functions: Conformance.functions, isolation: isolation)
             if let expected = property("exp")?.string {

@@ -4,7 +4,7 @@ extension Unicode.MessageFormat {
 
     public enum Part: Sendable, Hashable {
         case text(String)
-        case value(Formatted, direction: CLDR.Direction?, id: String?)
+        case value(Formatted, direction: Unicode.CLDR.Direction?, id: String?)
         case markup(Markup.Kind, String, options: [String: String], id: String?)
         case fallback(String)
         case isolation(Unicode.Scalar)

@@ -1,4 +1,4 @@
-public import BCP_47
+public import IETF_BCP_47
 
 extension Unicode.MessageFormat {
 
@@ -8,7 +8,7 @@ extension Unicode.MessageFormat {
 
         let arguments: [String: Value]
 
-        let locale: BCP47.Tag
+        let locale: IETF.BCP.`47`.Tag
 
         let functions: Functions
 
@@ -16,7 +16,7 @@ extension Unicode.MessageFormat {
 
         var memo: [String: Outcome]
 
-        init(message: Unicode.MessageFormat, arguments: [String: Value], locale: BCP47.Tag, functions: Functions) {
+        init(message: Unicode.MessageFormat, arguments: [String: Value], locale: IETF.BCP.`47`.Tag, functions: Functions) {
             self.message = message
             self.arguments = arguments
             self.locale = locale

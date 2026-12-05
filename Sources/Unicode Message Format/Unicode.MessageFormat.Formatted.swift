@@ -4,7 +4,7 @@ extension Unicode.MessageFormat {
 
     public enum Formatted: Sendable, Hashable {
         case string(String)
-        case number([CLDR.Number.Part])
+        case number([Unicode.CLDR.Number.Part])
     }
 }
 

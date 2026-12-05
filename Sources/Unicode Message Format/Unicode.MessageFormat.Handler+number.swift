@@ -13,16 +13,16 @@ extension Unicode.MessageFormat.Handler {
 
     static let numericFunctions: Set<String> = ["number", "integer", "offset"]
 
-    static let defaultFormat = CLDR.Number.Format(rounding: .halfExpand)
+    static let defaultFormat = Unicode.CLDR.Number.Format(rounding: .halfExpand)
 
-    static func decimal(_ input: Input, _ errors: inout [Unicode.MessageFormat.Error]) -> CLDR.Number.Decimal? {
+    static func decimal(_ input: Input, _ errors: inout [Unicode.MessageFormat.Error]) -> Unicode.CLDR.Number.Decimal? {
         switch input.operand?.value {
         case .number(let decimal):
             return decimal
 
         case .string(let text):
             do throws(CLDR.Number.Decimal.Error) {
-                return try CLDR.Number.Decimal(text)
+                return try Unicode.CLDR.Number.Decimal(text)
             } catch {
                 errors.append(.badOperand(input.name))
                 return nil
@@ -51,7 +51,7 @@ extension Unicode.MessageFormat.Handler {
             for name in ["minimumFractionDigits", "maximumFractionDigits", "minimumSignificantDigits"] {
                 options.removeValue(forKey: name)
             }
-            value = value.rounded(CLDR.Number.Format(maximumFractionDigits: 0, rounding: .halfExpand), in: input.locale)
+            value = value.rounded(Unicode.CLDR.Number.Format(maximumFractionDigits: 0, rounding: .halfExpand), in: input.locale)
         }
         for (name, option) in input.options {
             options[name] = option
@@ -77,7 +77,7 @@ extension Unicode.MessageFormat.Handler {
         if integer {
             format.maximumFractionDigits = 0
         }
-        var kind: CLDR.Plural.Kind? = .cardinal
+        var kind: Unicode.CLDR.Plural.Kind? = .cardinal
         for (name, option) in options where accepted.contains(name) {
             guard apply(name, option.value.text, to: &format, kind: &kind) else {
                 errors.append(.badOption(name))
@@ -89,11 +89,11 @@ extension Unicode.MessageFormat.Handler {
     }
 
     static func resolved(
-        _ value: CLDR.Number.Decimal,
+        _ value: Unicode.CLDR.Number.Decimal,
         _ input: Input,
         options: [String: Unicode.MessageFormat.Resolved.Option],
-        format: CLDR.Number.Format,
-        kind: CLDR.Plural.Kind?,
+        format: Unicode.CLDR.Number.Format,
+        kind: Unicode.CLDR.Plural.Kind?,
         selectable: Bool
     ) -> Unicode.MessageFormat.Resolved {
         let locale = input.locale
@@ -103,7 +103,7 @@ extension Unicode.MessageFormat.Handler {
         let select: @Sendable ([String], inout [Unicode.MessageFormat.Error]) -> [String]? = { keys, errors in
             let rounded = value.rounded(format, in: locale)
             let exact = rounded.isZero && rounded.fractionDigits.isEmpty && plain ? "0" : rounded.description
-            let keyword = exactOnly ? nil : "\(CLDR.plural(rounded, kind ?? .cardinal, in: locale))"
+            let keyword = exactOnly ? nil : "\(Unicode.CLDR.plural(rounded, kind ?? .cardinal, in: locale))"
             var exactMatches: [String] = []
             var keywordMatches: [String] = []
             for key in keys {
@@ -111,7 +111,7 @@ extension Unicode.MessageFormat.Handler {
                     if key == exact {
                         exactMatches.append(key)
                     }
-                } else if CLDR.Plural.Category.allCases.contains(where: { "\($0)" == key }) {
+                } else if Unicode.CLDR.Plural.Category.allCases.contains(where: { "\($0)" == key }) {
                     if key == keyword {
                         keywordMatches.append(key)
                     }
@@ -125,7 +125,7 @@ extension Unicode.MessageFormat.Handler {
             value: .number(value),
             function: input.name,
             options: options,
-            direction: CLDR.direction(in: locale),
+            direction: Unicode.CLDR.direction(in: locale),
             format: { _ in .number(value.formattedParts(format, in: locale)) },
             select: selectable ? select : nil
         )
@@ -133,7 +133,7 @@ extension Unicode.MessageFormat.Handler {
 
     static func isNumberLiteral(_ text: String) -> Bool {
         do throws(CLDR.Number.Decimal.Error) {
-            _ = try CLDR.Number.Decimal(text)
+            _ = try Unicode.CLDR.Number.Decimal(text)
             return true
         } catch {
             return false
@@ -149,7 +149,7 @@ extension Unicode.MessageFormat.Handler {
         return Cardinal(value)
     }
 
-    static func apply(_ name: String, _ text: String, to format: inout CLDR.Number.Format, kind: inout CLDR.Plural.Kind?) -> Bool {
+    static func apply(_ name: String, _ text: String, to format: inout Unicode.CLDR.Number.Format, kind: inout Unicode.CLDR.Plural.Kind?) -> Bool {
         switch name {
         case "select":
             switch text {
@@ -160,31 +160,31 @@ extension Unicode.MessageFormat.Handler {
             }
 
         case "signDisplay":
-            guard let sign = CLDR.Number.Format.Sign.allCases.first(where: { "\($0)" == text }) else {
+            guard let sign = Unicode.CLDR.Number.Format.Sign.allCases.first(where: { "\($0)" == text }) else {
                 return false
             }
             format.sign = sign
 
         case "useGrouping":
-            guard let grouping = CLDR.Number.Format.Grouping.allCases.first(where: { "\($0)" == text }) else {
+            guard let grouping = Unicode.CLDR.Number.Format.Grouping.allCases.first(where: { "\($0)" == text }) else {
                 return false
             }
             format.grouping = grouping
 
         case "trailingZeroDisplay":
-            guard let zeros = CLDR.Number.Format.TrailingZeros.allCases.first(where: { "\($0)" == text }) else {
+            guard let zeros = Unicode.CLDR.Number.Format.TrailingZeros.allCases.first(where: { "\($0)" == text }) else {
                 return false
             }
             format.trailingZeros = zeros
 
         case "roundingPriority":
-            guard let priority = CLDR.Number.Format.Priority.allCases.first(where: { "\($0)" == text }) else {
+            guard let priority = Unicode.CLDR.Number.Format.Priority.allCases.first(where: { "\($0)" == text }) else {
                 return false
             }
             format.priority = priority
 
         case "roundingMode":
-            guard let rounding = CLDR.Number.Format.Rounding.allCases.first(where: { "\($0)" == text }) else {
+            guard let rounding = Unicode.CLDR.Number.Format.Rounding.allCases.first(where: { "\($0)" == text }) else {
                 return false
             }
             format.rounding = rounding
