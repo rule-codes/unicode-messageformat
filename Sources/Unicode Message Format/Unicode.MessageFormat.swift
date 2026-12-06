@@ -9,6 +9,3 @@ extension Unicode {
         public let body: Body
     }
 }
-
-@available(*, deprecated, renamed: "Unicode.MessageFormat")
-public typealias Message = Unicode.MessageFormat
