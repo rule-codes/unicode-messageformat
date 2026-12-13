@@ -1,4 +1,4 @@
-import Unicode_Message_Format
+import Unicode_Messageformat
 
 extension Conformance {
 

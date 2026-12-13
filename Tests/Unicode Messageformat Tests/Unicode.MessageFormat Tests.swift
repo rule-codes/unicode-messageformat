@@ -1,5 +1,5 @@
 import Testing
-import Unicode_Message_Format
+import Unicode_Messageformat
 
 enum `Unicode.MessageFormat Tests` {}
 

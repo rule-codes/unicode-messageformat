@@ -12,7 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Unicode Message Format", targets: ["Unicode Message Format"])
+        .library(name: "Unicode Messageformat", targets: ["Unicode Messageformat"])
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
@@ -22,7 +22,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "Unicode Message Format",
+            name: "Unicode Messageformat",
             dependencies: [
                 .product(name: "IETF BCP 47", package: "ietf-bcp-47"),
                 .product(name: "Cardinal", package: "cardinal"),
@@ -30,9 +30,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "Unicode Message Format Tests",
+            name: "Unicode Messageformat Tests",
             dependencies: [
-                .target(name: "Unicode Message Format"),
+                .target(name: "Unicode Messageformat"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
             ]
         ),

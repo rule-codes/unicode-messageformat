@@ -1,6 +1,6 @@
 import IETF_RFC_8259
 import Testing
-import Unicode_Message_Format
+import Unicode_Messageformat
 
 enum `Conformance Tests` {}
 

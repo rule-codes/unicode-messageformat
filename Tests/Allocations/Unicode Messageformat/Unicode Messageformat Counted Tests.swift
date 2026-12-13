@@ -1,7 +1,7 @@
 #if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import Testing
-    import Unicode_Message_Format
+    import Unicode_Messageformat
 
     extension Allocations {
         @Test
@@ -17,7 +17,7 @@
                 Benchmark.consume(Unicode.MessageFormat.Value(integerLiteral: 7))
             }
             Self.record("Unicode.MessageFormat.init(parsing:)", expected: 4) {
-                Benchmark.consume(try? Unicode.MessageFormat(parsing: "Hello"))
+                do throws(Unicode.MessageFormat.Error) { Benchmark.consume(try Unicode.MessageFormat(parsing: "Hello")) } catch {}
             }
             Self.record("Unicode.MessageFormat.init(stringLiteral:)", expected: 4) {
                 Benchmark.consume(Unicode.MessageFormat(stringLiteral: "Hello"))
