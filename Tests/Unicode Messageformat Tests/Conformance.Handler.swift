@@ -32,7 +32,7 @@ extension Conformance {
                 value = decimal
 
             case .string(let text):
-                do throws(CLDR.Number.Decimal.Error) {
+                do throws(Unicode.CLDR.Number.Decimal.Error) {
                     value = try Unicode.CLDR.Number.Decimal(text)
                 } catch {
                     errors.append(.badOperand(input.name))

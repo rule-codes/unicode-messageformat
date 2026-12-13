@@ -21,7 +21,7 @@ extension Unicode.MessageFormat.Handler {
             return decimal
 
         case .string(let text):
-            do throws(CLDR.Number.Decimal.Error) {
+            do throws(Unicode.CLDR.Number.Decimal.Error) {
                 return try Unicode.CLDR.Number.Decimal(text)
             } catch {
                 errors.append(.badOperand(input.name))
@@ -132,7 +132,7 @@ extension Unicode.MessageFormat.Handler {
     }
 
     static func isNumberLiteral(_ text: String) -> Bool {
-        do throws(CLDR.Number.Decimal.Error) {
+        do throws(Unicode.CLDR.Number.Decimal.Error) {
             _ = try Unicode.CLDR.Number.Decimal(text)
             return true
         } catch {
