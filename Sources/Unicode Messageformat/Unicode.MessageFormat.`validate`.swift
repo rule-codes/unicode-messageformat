@@ -86,8 +86,12 @@ extension Unicode.MessageFormat {
     static func annotated(_ name: String, _ declarations: [Unicode.MessageFormat.Declaration]) throws(Unicode.MessageFormat.Error) {
         var current = name
         var visited: Set<String> = []
+        var latest: [String: Unicode.MessageFormat.Declaration] = [:]
+        for declaration in declarations {
+            latest[declaration.name] = declaration
+        }
         while visited.insert(current).inserted {
-            guard let declaration = declarations.last(where: { $0.name == current }) else {
+            guard let declaration = latest[current] else {
                 break
             }
             if declaration.expression.function != nil {
