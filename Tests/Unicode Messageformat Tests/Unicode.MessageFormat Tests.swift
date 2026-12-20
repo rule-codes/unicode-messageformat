@@ -155,7 +155,7 @@ extension `Unicode.MessageFormat Tests`.Test.`Edge Case` {
         #expect(plain.format(in: .en).parts == attributed.format(in: .en).parts)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `an invalid message literal stops the program`() async {
         await #expect(processExitsWith: .failure) {
             let message: Unicode.MessageFormat = "{"
