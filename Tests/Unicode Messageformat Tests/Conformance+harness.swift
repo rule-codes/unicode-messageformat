@@ -88,6 +88,7 @@ extension Conformance {
         case .literal(let text): "literal:" + text
         case .infinity(let text): "infinity:" + text
         case .nan(let text): "nan:" + text
+        case .currency(let text): "currency:" + text
         }
     }
 
