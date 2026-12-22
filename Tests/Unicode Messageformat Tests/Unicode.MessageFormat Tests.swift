@@ -181,3 +181,41 @@ extension `Unicode.MessageFormat Tests`.Test.`Edge Case` {
         #expect(try Conformance.total() == 416)
     }
 }
+
+extension `Unicode.MessageFormat Tests`.Test.Unit {
+    @Test
+    func `a message describes itself by its source`() throws {
+        let source = "Hello, {$name}!"
+        let message = try Unicode.MessageFormat(parsing: source)
+        #expect("\(message)" == source)
+    }
+
+    @Test
+    func `values of any integer and finite doubles read back as text`() {
+        #expect(Unicode.MessageFormat.Value(UInt8(3)) == 3)
+        #expect(Unicode.MessageFormat.Value(1.5)?.text == "1.5")
+        #expect(Unicode.MessageFormat.Value(Double.nan) == nil)
+    }
+
+    @Test
+    func `grouping, trailing zero and rounding priority options reach the formatter`() throws {
+        let ungrouped = try Unicode.MessageFormat(parsing: "{1234 :number useGrouping=never}")
+        #expect(ungrouped(in: .en) == "1234")
+        let stripped = try Unicode.MessageFormat(
+            parsing: "{5 :number minimumFractionDigits=2 trailingZeroDisplay=stripIfInteger}"
+        )
+        #expect(stripped(in: .en) == "5")
+        let precise = try Unicode.MessageFormat(
+            parsing: "{1.2345 :number maximumFractionDigits=1 maximumSignificantDigits=4 roundingPriority=morePrecision}"
+        )
+        #expect(precise(in: .en) == "1.235")
+    }
+
+    @Test
+    func `an unresolved string selector takes the fallback variant`() throws {
+        let message = try Unicode.MessageFormat(
+            parsing: ".input {$x :string} .match $x one {{a}} * {{b {$x}}}"
+        )
+        #expect(message([:], in: .en) == "b \u{2068}{$x}\u{2069}")
+    }
+}

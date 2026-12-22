@@ -97,13 +97,12 @@ extension Unicode.MessageFormat.Handler {
         selectable: Bool
     ) -> Unicode.MessageFormat.Resolved {
         let locale = input.locale
-        let exactOnly = options["select"]?.value == .string("exact")
         let plain = ["minimumFractionDigits", "minimumIntegerDigits", "minimumSignificantDigits", "maximumSignificantDigits"]
             .allSatisfy { options[$0] == nil }
         let select: @Sendable ([String], inout [Unicode.MessageFormat.Error]) -> [String]? = { keys, errors in
             let rounded = value.rounded(format, in: locale)
             let exact = rounded.isZero && rounded.fractionDigits.isEmpty && plain ? "0" : rounded.description
-            let keyword = exactOnly ? nil : "\(Unicode.CLDR.plural(rounded, kind ?? .cardinal, in: locale))"
+            let keyword = kind.map { "\(Unicode.CLDR.plural(rounded, $0, in: locale))" }
             var exactMatches: [String] = []
             var keywordMatches: [String] = []
             for key in keys {

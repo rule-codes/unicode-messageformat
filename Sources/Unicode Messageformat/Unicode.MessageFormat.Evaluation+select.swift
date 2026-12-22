@@ -31,7 +31,8 @@ extension Unicode.MessageFormat.Evaluation {
                 best = variant
             }
         }
-        return best?.pattern ?? Unicode.MessageFormat.Pattern([])
+        guard let best else { return Unicode.MessageFormat.Pattern([]) }
+        return best.pattern
     }
 
     static func matches(_ keys: [Unicode.MessageFormat.Key], _ matches: [[String]]) -> Bool {
@@ -59,9 +60,7 @@ extension Unicode.MessageFormat.Evaluation {
                 if a == b {
                     continue
                 }
-                let rankA = matched.firstIndex(of: a) ?? matched.endIndex
-                let rankB = matched.firstIndex(of: b) ?? matched.endIndex
-                return rankA < rankB
+                return matched.first { $0 == a || $0 == b } == a
             }
         }
         return false

@@ -62,7 +62,8 @@ extension Unicode.MessageFormat.Evaluation {
             return "$" + name
 
         case .none:
-            return ":" + (expression.function?.name ?? "")
+            guard let function = expression.function else { return ":" }
+            return ":" + function.name
         }
     }
 
