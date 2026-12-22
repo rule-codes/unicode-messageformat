@@ -10,8 +10,12 @@
             Self.record("Unicode.MessageFormat.Functions.adding(_:_:)", expected: 1) {
                 Benchmark.consume(functions.adding("plain", .string))
             }
-            Self.record("Unicode.MessageFormat.Value.init(_:)", expected: 4) {
+            // CEILING: A number keeps its decimal digits in an array.
+            Self.record("Unicode.MessageFormat.Value.init(_: Double)", expected: 1) {
                 Benchmark.consume(Unicode.MessageFormat.Value(1.5))
+            }
+            Self.record("Unicode.MessageFormat.Value.init(_: some BinaryInteger)", expected: 1) {
+                Benchmark.consume(Unicode.MessageFormat.Value(7))
             }
             Self.record("Unicode.MessageFormat.Value.init(integerLiteral:)", expected: 1) {
                 Benchmark.consume(Unicode.MessageFormat.Value(integerLiteral: 7))
