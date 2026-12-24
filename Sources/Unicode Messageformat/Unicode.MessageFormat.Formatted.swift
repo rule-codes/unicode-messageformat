@@ -13,7 +13,7 @@ extension Unicode.MessageFormat.Formatted {
     public var text: String {
         switch self {
         case .string(let text): text
-        case .number(let parts): parts.map(\.text).joined()
+        case .number(let parts): parts.reduce(into: "") { $0 += $1.text }
         }
     }
 }

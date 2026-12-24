@@ -11,6 +11,10 @@ extension Unicode.MessageFormat {
 extension Unicode.MessageFormat.Output {
 
     public var text: String {
-        parts.map(\.text).joined()
+        var text = ""
+        for part in parts {
+            text += part.text
+        }
+        return text
     }
 }
