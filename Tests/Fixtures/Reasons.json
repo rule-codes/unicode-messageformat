@@ -1,0 +1,9 @@
+[
+  {
+    "place": "Sources/Unicode Messageformat/Unicode.MessageFormat+parse.swift init precondition",
+    "digest": "619735bcbb6da071-b75af5bc21ce29ca",
+    "claim": "precondition",
+    "reason": "ExpressibleByStringLiteral fixes init(stringLiteral:), which can neither throw nor return nil, so a message written as a literal in the source must be a valid one. Text that is not known in the source is read with init(parsing:), which throws. The test of an invalid message literal shows the stop.",
+    "writer": 9954
+  }
+]

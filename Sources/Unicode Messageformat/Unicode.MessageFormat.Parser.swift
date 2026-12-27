@@ -4,13 +4,10 @@ extension Unicode.MessageFormat {
 
     struct Parser {
 
-        let scalars: [Unicode.Scalar]
-
-        var position: Int
+        var rest: ArraySlice<Unicode.Scalar>
 
         init(_ source: String) {
-            self.scalars = Self.scalars(source)
-            self.position = 0
+            self.rest = ArraySlice(Self.scalars(source))
         }
     }
 }
@@ -28,29 +25,33 @@ extension Unicode.MessageFormat.Parser {
     }
 
     var peek: Unicode.Scalar? {
-        position < scalars.count ? scalars[position] : nil
+        rest.first
     }
 
     var failure: Unicode.MessageFormat.Error {
-        .syntax(Cardinal(UInt(position)))
+        .syntax(Cardinal(UInt(clamping: rest.startIndex)))
     }
 
     func starts(with text: String) -> Bool {
-        var index = position
-        for scalar in Self.scalars(text) {
-            guard index < scalars.count, scalars[index] == scalar else {
-                return false
-            }
-            index += 1
-        }
+        rest.starts(with: Self.scalars(text))
+    }
+
+    mutating func skip(_ text: String) -> Bool {
+        let scalars = Self.scalars(text)
+        guard rest.starts(with: scalars) else { return false }
+        rest = rest.dropFirst(scalars.count)
         return true
+    }
+
+    mutating func advance() {
+        rest = rest.dropFirst()
     }
 
     mutating func expect(_ scalar: Unicode.Scalar) throws(Unicode.MessageFormat.Error) {
         guard peek == scalar else {
             throw failure
         }
-        position += 1
+        advance()
     }
 
     static func isWhitespace(_ scalar: Unicode.Scalar) -> Bool {
@@ -88,7 +89,7 @@ extension Unicode.MessageFormat.Parser {
         var whitespace = false
         while let scalar = peek, Self.isWhitespace(scalar) || Self.isBidi(scalar) {
             whitespace = whitespace || Self.isWhitespace(scalar)
-            position += 1
+            advance()
         }
         return whitespace
     }
@@ -97,24 +98,23 @@ extension Unicode.MessageFormat.Parser {
 extension Unicode.MessageFormat.Parser {
 
     mutating func message() throws(Unicode.MessageFormat.Error) -> (declarations: [Unicode.MessageFormat.Declaration], body: Unicode.MessageFormat.Body) {
+        let message = rest
         skipOptional()
         guard peek == "." || starts(with: "{{") else {
-            position = 0
+            rest = message
             let pattern = try self.pattern(quoted: false)
             return ([], .pattern(pattern))
         }
         var declarations: [Unicode.MessageFormat.Declaration] = []
         while true {
-            if starts(with: ".input") {
-                position += 6
+            if skip(".input") {
                 skipOptional()
                 let expression = try placeholderExpression()
                 guard case .variable(let name) = expression.operand else {
                     throw failure
                 }
                 declarations.append(.input(name, expression))
-            } else if starts(with: ".local") {
-                position += 6
+            } else if skip(".local") {
                 guard skipOptional() else {
                     throw failure
                 }
@@ -131,13 +131,13 @@ extension Unicode.MessageFormat.Parser {
         let body: Unicode.MessageFormat.Body
         if starts(with: "{{") {
             body = .pattern(try quotedPattern())
-        } else if starts(with: ".match") {
+        } else if skip(".match") {
             body = .matcher(try matcher())
         } else {
             throw failure
         }
         skipOptional()
-        guard position == scalars.count else {
+        guard rest.isEmpty else {
             throw failure
         }
         return (declarations, body)
@@ -182,7 +182,7 @@ extension Unicode.MessageFormat.Parser {
 
             default:
                 text.unicodeScalars.append(scalar)
-                position += 1
+                advance()
             }
         }
         guard !quoted else {
@@ -197,19 +197,19 @@ extension Unicode.MessageFormat.Parser {
         guard let scalar = peek, allowed.contains(scalar) else {
             throw failure
         }
-        position += 1
+        advance()
         return scalar
     }
 
     mutating func placeholder() throws(Unicode.MessageFormat.Error) -> Unicode.MessageFormat.Pattern.Element {
-        let start = position
+        let start = rest
         try expect("{")
         skipOptional()
         if peek == "#" || peek == "/" {
-            position = start
+            rest = start
             return .markup(try markup())
         }
-        position = start
+        rest = start
         return .expression(try placeholderExpression())
     }
 
@@ -227,14 +227,14 @@ extension Unicode.MessageFormat.Parser {
         }
         var attributes: [Unicode.MessageFormat.Attribute] = []
         while true {
-            let mark = position
+            let mark = rest
             let whitespace = skipOptional()
             if peek == ":", function == nil, attributes.isEmpty, whitespace {
                 function = try self.function()
             } else if peek == "@", whitespace {
                 attributes.append(try attribute())
             } else {
-                position = mark
+                rest = mark
                 break
             }
         }
@@ -247,26 +247,26 @@ extension Unicode.MessageFormat.Parser {
         try expect("{")
         skipOptional()
         let closing = peek == "/"
-        position += 1
+        advance()
         let name = try identifier()
         var options: [Unicode.MessageFormat.Option] = []
         var attributes: [Unicode.MessageFormat.Attribute] = []
         while true {
-            let mark = position
+            let mark = rest
             let whitespace = skipOptional()
             if peek == "@", whitespace {
                 attributes.append(try attribute())
             } else if let scalar = peek, Self.isNameStart(scalar), whitespace, attributes.isEmpty {
                 options.append(try option())
             } else {
-                position = mark
+                rest = mark
                 break
             }
         }
         skipOptional()
         var kind: Unicode.MessageFormat.Markup.Kind = closing ? .close : .open
         if !closing, peek == "/" {
-            position += 1
+            advance()
             kind = .standalone
         }
         try expect("}")
@@ -278,10 +278,10 @@ extension Unicode.MessageFormat.Parser {
         let name = try identifier()
         var options: [Unicode.MessageFormat.Option] = []
         while true {
-            let mark = position
+            let mark = rest
             let whitespace = skipOptional()
             guard whitespace, let scalar = peek, Self.isNameStart(scalar) else {
-                position = mark
+                rest = mark
                 break
             }
             options.append(try option())
@@ -303,13 +303,13 @@ extension Unicode.MessageFormat.Parser {
     mutating func attribute() throws(Unicode.MessageFormat.Error) -> Unicode.MessageFormat.Attribute {
         try expect("@")
         let name = try identifier()
-        let mark = position
+        let mark = rest
         skipOptional()
         guard peek == "=" else {
-            position = mark
+            rest = mark
             return Unicode.MessageFormat.Attribute(name: name, value: nil)
         }
-        position += 1
+        advance()
         skipOptional()
         return Unicode.MessageFormat.Attribute(name: name, value: try literal())
     }
@@ -324,13 +324,13 @@ extension Unicode.MessageFormat.Parser {
         guard peek == ":" else {
             return first
         }
-        position += 1
+        advance()
         return first + ":" + (try name())
     }
 
     mutating func name() throws(Unicode.MessageFormat.Error) -> String {
         if let scalar = peek, Self.isBidi(scalar) {
-            position += 1
+            advance()
         }
         guard let first = peek, Self.isNameStart(first) else {
             throw failure
@@ -338,17 +338,17 @@ extension Unicode.MessageFormat.Parser {
         var name = String.UnicodeScalarView()
         while let scalar = peek, Self.isNameCharacter(scalar) {
             name.append(scalar)
-            position += 1
+            advance()
         }
         if let scalar = peek, Self.isBidi(scalar) {
-            position += 1
+            advance()
         }
         return String(name)
     }
 
     mutating func literal() throws(Unicode.MessageFormat.Error) -> String {
         if peek == "|" {
-            position += 1
+            advance()
             var value = String.UnicodeScalarView()
             while let scalar = peek, scalar != "|" {
                 switch scalar {
@@ -360,7 +360,7 @@ extension Unicode.MessageFormat.Parser {
 
                 default:
                     value.append(scalar)
-                    position += 1
+                    advance()
                 }
             }
             try expect("|")
@@ -369,7 +369,7 @@ extension Unicode.MessageFormat.Parser {
         var value = String.UnicodeScalarView()
         while let scalar = peek, Self.isNameCharacter(scalar) {
             value.append(scalar)
-            position += 1
+            advance()
         }
         guard !value.isEmpty else {
             throw failure
@@ -378,13 +378,12 @@ extension Unicode.MessageFormat.Parser {
     }
 
     mutating func matcher() throws(Unicode.MessageFormat.Error) -> Unicode.MessageFormat.Matcher {
-        position += 6
         var selectors: [String] = []
         while true {
-            let mark = position
+            let mark = rest
             let whitespace = skipOptional()
             guard whitespace, peek == "$" else {
-                position = mark
+                rest = mark
                 break
             }
             selectors.append(try variable())
@@ -394,10 +393,10 @@ extension Unicode.MessageFormat.Parser {
         }
         var variants: [Unicode.MessageFormat.Variant] = [try variant()]
         while true {
-            let mark = position
+            let mark = rest
             skipOptional()
             guard let scalar = peek, scalar == "*" || scalar == "|" || Self.isNameCharacter(scalar) else {
-                position = mark
+                rest = mark
                 break
             }
             variants.append(try variant())
@@ -408,10 +407,10 @@ extension Unicode.MessageFormat.Parser {
     mutating func variant() throws(Unicode.MessageFormat.Error) -> Unicode.MessageFormat.Variant {
         var keys: [Unicode.MessageFormat.Key] = [try key()]
         while true {
-            let mark = position
+            let mark = rest
             let whitespace = skipOptional()
             guard whitespace, let scalar = peek, scalar == "*" || scalar == "|" || Self.isNameCharacter(scalar) else {
-                position = mark
+                rest = mark
                 break
             }
             keys.append(try key())
@@ -422,7 +421,7 @@ extension Unicode.MessageFormat.Parser {
 
     mutating func key() throws(Unicode.MessageFormat.Error) -> Unicode.MessageFormat.Key {
         if peek == "*" {
-            position += 1
+            advance()
             return .catchAll
         }
         return .literal(try literal())

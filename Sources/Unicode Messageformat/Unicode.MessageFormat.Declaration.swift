@@ -14,6 +14,13 @@ extension Unicode.MessageFormat.Declaration {
         }
     }
 
+    var input: String? {
+        switch self {
+        case .input(let name, _): name
+        case .local: nil
+        }
+    }
+
     public var expression: Unicode.MessageFormat.Expression {
         switch self {
         case .input(_, let expression), .local(_, let expression): expression

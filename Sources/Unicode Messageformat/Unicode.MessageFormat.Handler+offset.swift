@@ -9,11 +9,11 @@ extension Unicode.MessageFormat.Handler {
         let add = input.options["add"]
         let subtract = input.options["subtract"]
         guard (add == nil) != (subtract == nil), let option = add ?? subtract, let amount = digits(option.value.text) else {
-            errors.append(.badOption(add != nil && subtract != nil ? "add" : add != nil ? "add" : "subtract"))
+            errors.append(.badOption(add != nil ? "add" : "subtract"))
             return nil
         }
         let step = Int(clamping: amount)
-        let shifted = value.adding(subtract != nil ? -step : step)
+        let shifted = value.adding(subtract != nil ? 0 &- step : step)
         let options = inherited(input)
         var format = defaultFormat
         var kind: Unicode.CLDR.Plural.Kind? = .cardinal

@@ -10,7 +10,7 @@ extension Unicode.MessageFormat.Evaluation {
             }
             var keys: [String] = []
             for variant in matcher.variants {
-                if case .literal(let key) = variant.keys[position], !keys.contains(key) {
+                for case (.literal(let key), position) in zip(variant.keys, matcher.selectors.indices) where !keys.contains(key) {
                     keys.append(key)
                 }
             }
@@ -21,18 +21,16 @@ extension Unicode.MessageFormat.Evaluation {
             }
             matches.append(matched)
         }
-        var best: Unicode.MessageFormat.Variant?
+        var pattern = Unicode.MessageFormat.Pattern([])
+        var best: [Unicode.MessageFormat.Key]?
         for variant in matcher.variants where Self.matches(variant.keys, matches) {
-            guard let current = best else {
-                best = variant
+            if let best, !Self.better(variant.keys, than: best, matches) {
                 continue
             }
-            if Self.better(variant.keys, than: current.keys, matches) {
-                best = variant
-            }
+            best = variant.keys
+            pattern = variant.pattern
         }
-        guard let best else { return Unicode.MessageFormat.Pattern([]) }
-        return best.pattern
+        return pattern
     }
 
     static func matches(_ keys: [Unicode.MessageFormat.Key], _ matches: [[String]]) -> Bool {
@@ -45,24 +43,13 @@ extension Unicode.MessageFormat.Evaluation {
     }
 
     static func better(_ keys: [Unicode.MessageFormat.Key], than other: [Unicode.MessageFormat.Key], _ matches: [[String]]) -> Bool {
-        for ((first, second), matched) in zip(zip(keys, other), matches) {
-            switch (first, second) {
-            case (.catchAll, .catchAll):
-                continue
-
-            case (.catchAll, .literal):
-                return false
-
-            case (.literal, .catchAll):
-                return true
-
-            case (.literal(let a), .literal(let b)):
-                if a == b {
-                    continue
-                }
-                return matched.first { $0 == a || $0 == b } == a
+        let difference = zip(zip(keys, other), matches).first { pair, _ in pair.0 != pair.1 }
+        return difference.map { pair, matched in
+            switch pair {
+            case (.catchAll, _): false
+            case (.literal, .catchAll): true
+            case (.literal(let a), .literal(let b)): matched.first { $0 == a || $0 == b } == a
             }
-        }
-        return false
+        } == true
     }
 }

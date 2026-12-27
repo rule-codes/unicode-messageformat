@@ -4,24 +4,62 @@ extension Unicode.MessageFormat.Evaluation {
 
     mutating func variable(_ name: String) -> Outcome {
         if let outcome = memo[name] {
+            errors += deferred.removeValue(forKey: name) ?? []
             return outcome
         }
-        let outcome: Outcome
-        if let declaration = message.declarations.first(where: { $0.name == name }) {
-            let input: String? =
-                switch declaration {
-                case .input(let name, _): name
-                case .local: nil
-                }
-            switch expression(declaration.expression, input: input) {
-            case .value(let resolved): outcome = .value(resolved)
-            case .fallback: outcome = .fallback("$" + name)
-            }
-        } else {
-            outcome = argument(name)
+        while let reference = unresolved(for: name) {
+            prepare(reference)
         }
+        let outcome = resolve(name)
         memo[name] = outcome
         return outcome
+    }
+
+    mutating func prepare(_ name: String) {
+        let reported = errors
+        var waiting: [String] = []
+        var next: String? = name
+        while let current = next {
+            if let reference = unresolved(for: current) {
+                waiting.append(current)
+                next = reference
+            } else {
+                errors = []
+                memo[current] = resolve(current)
+                deferred[current] = errors
+                next = waiting.popLast()
+            }
+        }
+        errors = reported
+    }
+
+    func unresolved(for name: String) -> String? {
+        guard let declaration = message.declarations.first(where: { $0.name == name }) else { return nil }
+        let expression = declaration.expression
+        if case .variable(let operand) = expression.operand, operand != declaration.input, isUnresolved(operand) {
+            return operand
+        }
+        guard let function = expression.function, functions.handlers[function.name] != nil else { return nil }
+        for option in function.options {
+            if case .variable(let reference) = option.value, reference != declaration.input, isUnresolved(reference) {
+                return reference
+            }
+        }
+        return nil
+    }
+
+    func isUnresolved(_ name: String) -> Bool {
+        memo[name] == nil && message.declarations.contains { $0.name == name }
+    }
+
+    mutating func resolve(_ name: String) -> Outcome {
+        guard let declaration = message.declarations.first(where: { $0.name == name }) else {
+            return argument(name)
+        }
+        switch expression(declaration.expression, input: declaration.input) {
+        case .value(let resolved): return .value(resolved)
+        case .fallback: return .fallback("$" + name)
+        }
     }
 
     mutating func argument(_ name: String) -> Outcome {
@@ -62,8 +100,9 @@ extension Unicode.MessageFormat.Evaluation {
             return "$" + name
 
         case .none:
-            guard let function = expression.function else { return ":" }
-            return ":" + function.name
+            var source = ":"
+            if let function = expression.function { source += function.name }
+            return source
         }
     }
 

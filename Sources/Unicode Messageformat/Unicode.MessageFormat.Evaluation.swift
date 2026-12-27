@@ -16,6 +16,8 @@ extension Unicode.MessageFormat {
 
         var memo: [String: Outcome]
 
+        var deferred: [String: [Unicode.MessageFormat.Error]]
+
         init(message: Unicode.MessageFormat, arguments: [String: Value], locale: IETF.BCP.`47`.Tag, functions: Functions) {
             self.message = message
             self.arguments = arguments
@@ -23,6 +25,7 @@ extension Unicode.MessageFormat {
             self.functions = functions
             self.errors = []
             self.memo = [:]
+            self.deferred = [:]
         }
     }
 }
