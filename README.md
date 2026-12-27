@@ -1,5 +1,7 @@
 # unicode-messageformat
 
+An independent implementation of Unicode Messageformat, not in any way associated with or endorsed or sponsored by Unicode, Inc. (aka The Unicode Consortium).
+
 Use this package when a message has placeholders, plurals or other variants and must read well in every language: declare it once as a Unicode.MessageFormat, such as ".input {$count :number} .match $count one {{{$count} app}} * {{{$count} apps}}", and apps(["count": 3], in: .en) gives "3 apps".
 
 Class: standard.
